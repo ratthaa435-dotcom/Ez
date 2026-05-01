@@ -1,0 +1,775 @@
+-- ================================
+-- BLOCK SPIN | Custom Dark UI
+-- Draggable + Side Menu
+-- ================================
+
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+
+local LocalPlayer = Players.LocalPlayer
+local Mouse = LocalPlayer:GetMouse()
+
+-- ================================
+-- NOTIFY FUNCTION
+-- ================================
+local function Notify(title, text)
+    game:GetService("StarterGui"):SetCore("SendNotification", {
+        Title = title;
+        Text = text;
+        Duration = 3;
+    })
+end
+
+-- ================================
+-- CREATE SCREENGUI
+-- ================================
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "BlockSpinUI"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+ScreenGui.Parent = game.CoreGui
+
+-- ================================
+-- MAIN FRAME
+-- ================================
+local MainFrame = Instance.new("Frame")
+MainFrame.Name = "MainFrame"
+MainFrame.Size = UDim2.new(0, 550, 0, 380)
+MainFrame.Position = UDim2.new(0.5, -275, 0.5, -190)
+MainFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 20)
+MainFrame.BorderSizePixel = 0
+MainFrame.ClipsDescendants = true
+MainFrame.Parent = ScreenGui
+
+-- Corner
+local MainCorner = Instance.new("UICorner")
+MainCorner.CornerRadius = UDim.new(0, 10)
+MainCorner.Parent = MainFrame
+
+-- Shadow
+local Shadow = Instance.new("ImageLabel")
+Shadow.Name = "Shadow"
+Shadow.AnchorPoint = Vector2.new(0.5, 0.5)
+Shadow.BackgroundTransparency = 1
+Shadow.Position = UDim2.new(0.5, 0, 0.5, 4)
+Shadow.Size = UDim2.new(1, 20, 1, 20)
+Shadow.ZIndex = 0
+Shadow.Image = "rbxassetid://6014261993"
+Shadow.ImageColor3 = Color3.fromRGB(0, 0, 0)
+Shadow.ImageTransparency = 0.5
+Shadow.ScaleType = Enum.ScaleType.Slice
+Shadow.SliceCenter = Rect.new(49, 49, 450, 450)
+Shadow.Parent = MainFrame
+
+-- ================================
+-- TOP BAR
+-- ================================
+local TopBar = Instance.new("Frame")
+TopBar.Name = "TopBar"
+TopBar.Size = UDim2.new(1, 0, 0, 40)
+TopBar.Position = UDim2.new(0, 0, 0, 0)
+TopBar.BackgroundColor3 = Color3.fromRGB(10, 10, 15)
+TopBar.BorderSizePixel = 0
+TopBar.ZIndex = 2
+TopBar.Parent = MainFrame
+
+local TopCorner = Instance.new("UICorner")
+TopCorner.CornerRadius = UDim.new(0, 10)
+TopCorner.Parent = TopBar
+
+-- Fix bottom corners of TopBar
+local TopBarFix = Instance.new("Frame")
+TopBarFix.Size = UDim2.new(1, 0, 0.5, 0)
+TopBarFix.Position = UDim2.new(0, 0, 0.5, 0)
+TopBarFix.BackgroundColor3 = Color3.fromRGB(10, 10, 15)
+TopBarFix.BorderSizePixel = 0
+TopBarFix.ZIndex = 2
+TopBarFix.Parent = TopBar
+
+-- Logo/Icon
+local LogoLabel = Instance.new("TextLabel")
+LogoLabel.Size = UDim2.new(0, 30, 0, 30)
+LogoLabel.Position = UDim2.new(0, 8, 0.5, -15)
+LogoLabel.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
+LogoLabel.Text = "BS"
+LogoLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+LogoLabel.Font = Enum.Font.GothamBold
+LogoLabel.TextSize = 12
+LogoLabel.ZIndex = 3
+LogoLabel.Parent = TopBar
+
+local LogoCorner = Instance.new("UICorner")
+LogoCorner.CornerRadius = UDim.new(0, 6)
+LogoCorner.Parent = LogoLabel
+
+-- Title
+local TitleLabel = Instance.new("TextLabel")
+TitleLabel.Size = UDim2.new(0, 200, 1, 0)
+TitleLabel.Position = UDim2.new(0, 45, 0, 0)
+TitleLabel.BackgroundTransparency = 1
+TitleLabel.Text = "Block Spin Script"
+TitleLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+TitleLabel.Font = Enum.Font.GothamBold
+TitleLabel.TextSize = 14
+TitleLabel.TextXAlignment = Enum.TextXAlignment.Left
+TitleLabel.ZIndex = 3
+TitleLabel.Parent = TopBar
+
+-- Version
+local VersionLabel = Instance.new("TextLabel")
+VersionLabel.Size = UDim2.new(0, 60, 1, 0)
+VersionLabel.Position = UDim2.new(0, 220, 0, 0)
+VersionLabel.BackgroundTransparency = 1
+VersionLabel.Text = "v2.0.0"
+VersionLabel.TextColor3 = Color3.fromRGB(150, 150, 150)
+VersionLabel.Font = Enum.Font.Gotham
+VersionLabel.TextSize = 11
+VersionLabel.TextXAlignment = Enum.TextXAlignment.Left
+VersionLabel.ZIndex = 3
+VersionLabel.Parent = TopBar
+
+-- Close Button
+local CloseBtn = Instance.new("TextButton")
+CloseBtn.Size = UDim2.new(0, 28, 0, 28)
+CloseBtn.Position = UDim2.new(1, -34, 0.5, -14)
+CloseBtn.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
+CloseBtn.Text = "✕"
+CloseBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+CloseBtn.Font = Enum.Font.GothamBold
+CloseBtn.TextSize = 13
+CloseBtn.ZIndex = 3
+CloseBtn.Parent = TopBar
+
+local CloseCorner = Instance.new("UICorner")
+CloseCorner.CornerRadius = UDim.new(0, 6)
+CloseCorner.Parent = CloseBtn
+
+-- Minimize Button
+local MinBtn = Instance.new("TextButton")
+MinBtn.Size = UDim2.new(0, 28, 0, 28)
+MinBtn.Position = UDim2.new(1, -66, 0.5, -14)
+MinBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 50)
+MinBtn.Text = "—"
+MinBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+MinBtn.Font = Enum.Font.GothamBold
+MinBtn.TextSize = 13
+MinBtn.ZIndex = 3
+MinBtn.Parent = TopBar
+
+local MinCorner = Instance.new("UICorner")
+MinCorner.CornerRadius = UDim.new(0, 6)
+MinCorner.Parent = MinBtn
+
+-- ================================
+-- BODY FRAME
+-- ================================
+local BodyFrame = Instance.new("Frame")
+BodyFrame.Name = "BodyFrame"
+BodyFrame.Size = UDim2.new(1, 0, 1, -40)
+BodyFrame.Position = UDim2.new(0, 0, 0, 40)
+BodyFrame.BackgroundTransparency = 1
+BodyFrame.Parent = MainFrame
+
+-- ================================
+-- SIDE MENU
+-- ================================
+local SideMenu = Instance.new("Frame")
+SideMenu.Name = "SideMenu"
+SideMenu.Size = UDim2.new(0, 150, 1, 0)
+SideMenu.Position = UDim2.new(0, 0, 0, 0)
+SideMenu.BackgroundColor3 = Color3.fromRGB(10, 10, 15)
+SideMenu.BorderSizePixel = 0
+SideMenu.Parent = BodyFrame
+
+local SideLayout = Instance.new("UIListLayout")
+SideLayout.SortOrder = Enum.SortOrder.LayoutOrder
+SideLayout.Padding = UDim.new(0, 4)
+SideLayout.Parent = SideMenu
+
+local SidePadding = Instance.new("UIPadding")
+SidePadding.PaddingTop = UDim.new(0, 10)
+SidePadding.PaddingLeft = UDim.new(0, 8)
+SidePadding.PaddingRight = UDim.new(0, 8)
+SidePadding.Parent = SideMenu
+
+-- Divider
+local Divider = Instance.new("Frame")
+Divider.Size = UDim2.new(0, 1, 1, 0)
+Divider.Position = UDim2.new(0, 150, 0, 0)
+Divider.BackgroundColor3 = Color3.fromRGB(40, 40, 50)
+Divider.BorderSizePixel = 0
+Divider.Parent = BodyFrame
+
+-- ================================
+-- CONTENT FRAME
+-- ================================
+local ContentFrame = Instance.new("Frame")
+ContentFrame.Name = "ContentFrame"
+ContentFrame.Size = UDim2.new(1, -151, 1, 0)
+ContentFrame.Position = UDim2.new(0, 151, 0, 0)
+ContentFrame.BackgroundTransparency = 1
+ContentFrame.ClipsDescendants = true
+ContentFrame.Parent = BodyFrame
+
+-- ================================
+-- FUNCTIONS: CREATE TAB BUTTON
+-- ================================
+local Tabs = {}
+local CurrentTab = nil
+
+local TabIcons = {
+    ["Auto Farm"] = "🌾",
+    ["ESP"] = "👁️",
+    ["Player Mods"] = "🎮",
+    ["Combat"] = "🔫",
+    ["Misc"] = "⚙️",
+}
+
+local function CreateTabBtn(name)
+    local Btn = Instance.new("TextButton")
+    Btn.Name = name
+    Btn.Size = UDim2.new(1, 0, 0, 36)
+    Btn.BackgroundColor3 = Color3.fromRGB(20, 20, 28)
+    Btn.Text = (TabIcons[name] or "") .. "  " .. name
+    Btn.TextColor3 = Color3.fromRGB(160, 160, 170)
+    Btn.Font = Enum.Font.Gotham
+    Btn.TextSize = 12
+    Btn.TextXAlignment = Enum.TextXAlignment.Left
+    Btn.BorderSizePixel = 0
+    Btn.ZIndex = 2
+    Btn.Parent = SideMenu
+
+    local BtnCorner = Instance.new("UICorner")
+    BtnCorner.CornerRadius = UDim.new(0, 6)
+    BtnCorner.Parent = Btn
+
+    local BtnPad = Instance.new("UIPadding")
+    BtnPad.PaddingLeft = UDim.new(0, 10)
+    BtnPad.Parent = Btn
+
+    -- Active Bar
+    local ActiveBar = Instance.new("Frame")
+    ActiveBar.Size = UDim2.new(0, 3, 0.6, 0)
+    ActiveBar.Position = UDim2.new(0, -10, 0.2, 0)
+    ActiveBar.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
+    ActiveBar.BorderSizePixel = 0
+    ActiveBar.Visible = false
+    ActiveBar.ZIndex = 3
+    ActiveBar.Parent = Btn
+
+    local ActiveCorner = Instance.new("UICorner")
+    ActiveCorner.CornerRadius = UDim.new(0, 3)
+    ActiveCorner.Parent = ActiveBar
+
+    -- Content Page
+    local Page = Instance.new("ScrollingFrame")
+    Page.Name = name .. "Page"
+    Page.Size = UDim2.new(1, 0, 1, 0)
+    Page.Position = UDim2.new(0, 0, 0, 0)
+    Page.BackgroundTransparency = 1
+    Page.BorderSizePixel = 0
+    Page.ScrollBarThickness = 3
+    Page.ScrollBarImageColor3 = Color3.fromRGB(200, 0, 0)
+    Page.Visible = false
+    Page.ZIndex = 2
+    Page.Parent = ContentFrame
+
+    local PageLayout = Instance.new("UIListLayout")
+    PageLayout.SortOrder = Enum.SortOrder.LayoutOrder
+    PageLayout.Padding = UDim.new(0, 6)
+    PageLayout.Parent = Page
+
+    local PagePadding = Instance.new("UIPadding")
+    PagePadding.PaddingTop = UDim.new(0, 10)
+    PagePadding.PaddingLeft = UDim.new(0, 10)
+    PagePadding.PaddingRight = UDim.new(0, 10)
+    PagePadding.Parent = Page
+
+    PageLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+        Page.CanvasSize = UDim2.new(0, 0, 0, PageLayout.AbsoluteContentSize.Y + 20)
+    end)
+
+    Tabs[name] = {Btn = Btn, Page = Page, Bar = ActiveBar}
+
+    Btn.MouseButton1Click:Connect(function()
+        -- Hide all
+        for _, tab in pairs(Tabs) do
+            tab.Page.Visible = false
+            tab.Bar.Visible = false
+            TweenService:Create(tab.Btn, TweenInfo.new(0.15), {
+                BackgroundColor3 = Color3.fromRGB(20, 20, 28),
+                TextColor3 = Color3.fromRGB(160, 160, 170)
+            }):Play()
+        end
+        -- Show selected
+        Page.Visible = true
+        ActiveBar.Visible = true
+        TweenService:Create(Btn, TweenInfo.new(0.15), {
+            BackgroundColor3 = Color3.fromRGB(30, 30, 40),
+            TextColor3 = Color3.fromRGB(255, 255, 255)
+        }):Play()
+        CurrentTab = name
+    end)
+
+    return Page
+end
+
+-- ================================
+-- FUNCTIONS: CREATE ELEMENTS
+-- ================================
+
+-- Section Header
+local function CreateSection(page, text)
+    local Section = Instance.new("TextLabel")
+    Section.Size = UDim2.new(1, 0, 0, 24)
+    Section.BackgroundTransparency = 1
+    Section.Text = text
+    Section.TextColor3 = Color3.fromRGB(200, 0, 0)
+    Section.Font = Enum.Font.GothamBold
+    Section.TextSize = 12
+    Section.TextXAlignment = Enum.TextXAlignment.Left
+    Section.ZIndex = 2
+    Section.Parent = page
+    return Section
+end
+
+-- Toggle
+local function CreateToggle(page, text, desc, callback)
+    local Row = Instance.new("Frame")
+    Row.Size = UDim2.new(1, 0, 0, 38)
+    Row.BackgroundColor3 = Color3.fromRGB(20, 20, 28)
+    Row.BorderSizePixel = 0
+    Row.ZIndex = 2
+    Row.Parent = page
+
+    local RowCorner = Instance.new("UICorner")
+    RowCorner.CornerRadius = UDim.new(0, 6)
+    RowCorner.Parent = Row
+
+    local Label = Instance.new("TextLabel")
+    Label.Size = UDim2.new(1, -60, 1, 0)
+    Label.Position = UDim2.new(0, 12, 0, 0)
+    Label.BackgroundTransparency = 1
+    Label.Text = text
+    Label.TextColor3 = Color3.fromRGB(220, 220, 220)
+    Label.Font = Enum.Font.Gotham
+    Label.TextSize = 12
+    Label.TextXAlignment = Enum.TextXAlignment.Left
+    Label.ZIndex = 3
+    Label.Parent = Row
+
+    local ToggleBtn = Instance.new("Frame")
+    ToggleBtn.Size = UDim2.new(0, 36, 0, 20)
+    ToggleBtn.Position = UDim2.new(1, -46, 0.5, -10)
+    ToggleBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 55)
+    ToggleBtn.BorderSizePixel = 0
+    ToggleBtn.ZIndex = 3
+    ToggleBtn.Parent = Row
+
+    local ToggleCorner = Instance.new("UICorner")
+    ToggleCorner.CornerRadius = UDim.new(1, 0)
+    ToggleCorner.Parent = ToggleBtn
+
+    local Circle = Instance.new("Frame")
+    Circle.Size = UDim2.new(0, 14, 0, 14)
+    Circle.Position = UDim2.new(0, 3, 0.5, -7)
+    Circle.BackgroundColor3 = Color3.fromRGB(150, 150, 160)
+    Circle.BorderSizePixel = 0
+    Circle.ZIndex = 4
+    Circle.Parent = ToggleBtn
+
+    local CircleCorner = Instance.new("UICorner")
+    CircleCorner.CornerRadius = UDim.new(1, 0)
+    CircleCorner.Parent = Circle
+
+    local State = false
+
+    local ClickArea = Instance.new("TextButton")
+    ClickArea.Size = UDim2.new(1, 0, 1, 0)
+    ClickArea.BackgroundTransparency = 1
+    ClickArea.Text = ""
+    ClickArea.ZIndex = 4
+    ClickArea.Parent = Row
+
+    ClickArea.MouseButton1Click:Connect(function()
+        State = not State
+        if State then
+            TweenService:Create(ToggleBtn, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(200, 0, 0)}):Play()
+            TweenService:Create(Circle, TweenInfo.new(0.2), {Position = UDim2.new(0, 19, 0.5, -7), BackgroundColor3 = Color3.fromRGB(255, 255, 255)}):Play()
+        else
+            TweenService:Create(ToggleBtn, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(40, 40, 55)}):Play()
+            TweenService:Create(Circle, TweenInfo.new(0.2), {Position = UDim2.new(0, 3, 0.5, -7), BackgroundColor3 = Color3.fromRGB(150, 150, 160)}):Play()
+        end
+        if callback then callback(State) end
+    end)
+
+    return Row
+end
+
+-- Slider
+local function CreateSlider(page, text, min, max, default, callback)
+    local Row = Instance.new("Frame")
+    Row.Size = UDim2.new(1, 0, 0, 52)
+    Row.BackgroundColor3 = Color3.fromRGB(20, 20, 28)
+    Row.BorderSizePixel = 0
+    Row.ZIndex = 2
+    Row.Parent = page
+
+    local RowCorner = Instance.new("UICorner")
+    RowCorner.CornerRadius = UDim.new(0, 6)
+    RowCorner.Parent = Row
+
+    local Label = Instance.new("TextLabel")
+    Label.Size = UDim2.new(1, -50, 0, 22)
+    Label.Position = UDim2.new(0, 12, 0, 6)
+    Label.BackgroundTransparency = 1
+    Label.Text = text
+    Label.TextColor3 = Color3.fromRGB(220, 220, 220)
+    Label.Font = Enum.Font.Gotham
+    Label.TextSize = 12
+    Label.TextXAlignment = Enum.TextXAlignment.Left
+    Label.ZIndex = 3
+    Label.Parent = Row
+
+    local ValueLabel = Instance.new("TextLabel")
+    ValueLabel.Size = UDim2.new(0, 40, 0, 22)
+    ValueLabel.Position = UDim2.new(1, -50, 0, 6)
+    ValueLabel.BackgroundTransparency = 1
+    ValueLabel.Text = tostring(default)
+    ValueLabel.TextColor3 = Color3.fromRGB(200, 0, 0)
+    ValueLabel.Font = Enum.Font.GothamBold
+    ValueLabel.TextSize = 12
+    ValueLabel.ZIndex = 3
+    ValueLabel.Parent = Row
+
+    local SliderBG = Instance.new("Frame")
+    SliderBG.Size = UDim2.new(1, -24, 0, 4)
+    SliderBG.Position = UDim2.new(0, 12, 0, 36)
+    SliderBG.BackgroundColor3 = Color3.fromRGB(40, 40, 55)
+    SliderBG.BorderSizePixel = 0
+    SliderBG.ZIndex = 3
+    SliderBG.Parent = Row
+
+    local SliderBGCorner = Instance.new("UICorner")
+    SliderBGCorner.CornerRadius = UDim.new(1, 0)
+    SliderBGCorner.Parent = SliderBG
+
+    local SliderFill = Instance.new("Frame")
+    SliderFill.Size = UDim2.new((default - min) / (max - min), 0, 1, 0)
+    SliderFill.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
+    SliderFill.BorderSizePixel = 0
+    SliderFill.ZIndex = 4
+    SliderFill.Parent = SliderBG
+
+    local SliderFillCorner = Instance.new("UICorner")
+    SliderFillCorner.CornerRadius = UDim.new(1, 0)
+    SliderFillCorner.Parent = SliderFill
+
+    local SliderDot = Instance.new("Frame")
+    SliderDot.Size = UDim2.new(0, 12, 0, 12)
+    SliderDot.Position = UDim2.new((default - min) / (max - min), -6, 0.5, -6)
+    SliderDot.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    SliderDot.BorderSizePixel = 0
+    SliderDot.ZIndex = 5
+    SliderDot.Parent = SliderBG
+
+    local DotCorner = Instance.new("UICorner")
+    DotCorner.CornerRadius = UDim.new(1, 0)
+    DotCorner.Parent = SliderDot
+
+    local Dragging = false
+
+    SliderBG.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            Dragging = true
+        end
+    end)
+
+    UserInputService.InputEnded:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            Dragging = false
+        end
+    end)
+
+    UserInputService.InputChanged:Connect(function(input)
+        if Dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+            local sliderPos = SliderBG.AbsolutePosition.X
+            local sliderSize = SliderBG.AbsoluteSize.X
+            local mousePos = input.Position.X
+            local alpha = math.clamp((mousePos - sliderPos) / sliderSize, 0, 1)
+            local value = math.floor(min + (max - min) * alpha)
+            SliderFill.Size = UDim2.new(alpha, 0, 1, 0)
+            SliderDot.Position = UDim2.new(alpha, -6, 0.5, -6)
+            ValueLabel.Text = tostring(value)
+            if callback then callback(value) end
+        end
+    end)
+
+    return Row
+end
+
+-- Button
+local function CreateButton(page, text, callback)
+    local Btn = Instance.new("TextButton")
+    Btn.Size = UDim2.new(1, 0, 0, 36)
+    Btn.BackgroundColor3 = Color3.fromRGB(180, 0, 0)
+    Btn.Text = text
+    Btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    Btn.Font = Enum.Font.GothamBold
+    Btn.TextSize = 12
+    Btn.BorderSizePixel = 0
+    Btn.ZIndex = 2
+    Btn.Parent = page
+
+    local BtnCorner = Instance.new("UICorner")
+    BtnCorner.CornerRadius = UDim.new(0, 6)
+    BtnCorner.Parent = Btn
+
+    Btn.MouseEnter:Connect(function()
+        TweenService:Create(Btn, TweenInfo.new(0.15), {BackgroundColor3 = Color3.fromRGB(220, 0, 0)}):Play()
+    end)
+    Btn.MouseLeave:Connect(function()
+        TweenService:Create(Btn, TweenInfo.new(0.15), {BackgroundColor3 = Color3.fromRGB(180, 0, 0)}):Play()
+    end)
+    Btn.MouseButton1Click:Connect(function()
+        if callback then callback() end
+    end)
+
+    return Btn
+end
+
+-- ================================
+-- CREATE TABS
+-- ================================
+local AutoFarmPage = CreateTabBtn("Auto Farm")
+local ESPPage = CreateTabBtn("ESP")
+local PlayerPage = CreateTabBtn("Player Mods")
+local CombatPage = CreateTabBtn("Combat")
+local MiscPage = CreateTabBtn("Misc")
+
+-- ================================
+-- AUTO FARM TAB
+-- ================================
+CreateSection(AutoFarmPage, "► Farm Settings")
+CreateToggle(AutoFarmPage, "Auto Farm ATM", "", function(s) getgenv().AutoFarmATM = s Notify("ATM", s and "ON" or "OFF") end)
+CreateToggle(AutoFarmPage, "Auto Farm Janitor", "", function(s) getgenv().AutoFarmJanitor = s Notify("Janitor", s and "ON" or "OFF") end)
+CreateToggle(AutoFarmPage, "Auto Farm Cook", "", function(s) getgenv().AutoFarmCook = s Notify("Cook", s and "ON" or "OFF") end)
+CreateToggle(AutoFarmPage, "Auto Farm Shelf Stocker", "", function(s) getgenv().AutoFarmShelf = s Notify("Shelf", s and "ON" or "OFF") end)
+CreateToggle(AutoFarmPage, "Auto Farm Gas Station", "", function(s) getgenv().AutoFarmGas = s Notify("Gas", s and "ON" or "OFF") end)
+CreateToggle(AutoFarmPage, "Auto Farm Fishing", "", function(s) getgenv().AutoFarmFishing = s Notify("Fishing", s and "ON" or "OFF") end)
+CreateToggle(AutoFarmPage, "Auto Farm Farming", "", function(s) getgenv().AutoFarmFarming = s Notify("Farming", s and "ON" or "OFF") end)
+CreateSection(AutoFarmPage, "► Money")
+CreateToggle(AutoFarmPage, "Auto Deposit", "", function(s) getgenv().AutoDeposit = s Notify("Deposit", s and "ON" or "OFF") end)
+CreateToggle(AutoFarmPage, "Auto Sell Pawn Shop", "", function(s) getgenv().AutoSellPawn = s Notify("Pawn", s and "ON" or "OFF") end)
+CreateSlider(AutoFarmPage, "Farm Speed", 1, 10, 1, function(v) getgenv().FarmSpeed = v end)
+
+-- ================================
+-- ESP TAB
+-- ================================
+CreateSection(ESPPage, "► ESP Settings")
+CreateToggle(ESPPage, "Player ESP", "", function(s) getgenv().PlayerESP = s Notify("Player ESP", s and "ON" or "OFF") end)
+CreateToggle(ESPPage, "ATM ESP", "", function(s) getgenv().ATMESP = s Notify("ATM ESP", s and "ON" or "OFF") end)
+CreateToggle(ESPPage, "Item / Loot ESP", "", function(s) getgenv().ItemESP = s Notify("Item ESP", s and "ON" or "OFF") end)
+CreateToggle(ESPPage, "Vehicle ESP", "", function(s) getgenv().VehicleESP = s Notify("Vehicle ESP", s and "ON" or "OFF") end)
+CreateToggle(ESPPage, "Safe House ESP", "", function(s) getgenv().SafeHouseESP = s Notify("SafeHouse ESP", s and "ON" or "OFF") end)
+CreateToggle(ESPPage, "Show Names", "", function(s) getgenv().ShowNames = s end)
+CreateToggle(ESPPage, "Show Distance", "", function(s) getgenv().ShowDistance = s end)
+CreateToggle(ESPPage, "Show Health", "", function(s) getgenv().ShowHealth = s end)
+
+-- ================================
+-- PLAYER MODS TAB
+-- ================================
+CreateSection(PlayerPage, "► Movement")
+CreateSlider(PlayerPage, "Walk Speed", 16, 300, 16, function(v)
+    local char = Players.LocalPlayer.Character
+    if char and char:FindFirstChild("Humanoid") then char.Humanoid.WalkSpeed = v end
+end)
+CreateSlider(PlayerPage, "Jump Power", 50, 500, 50, function(v)
+    local char = Players.LocalPlayer.Character
+    if char and char:FindFirstChild("Humanoid") then char.Humanoid.JumpPower = v end
+end)
+CreateToggle(PlayerPage, "Infinite Jump", "", function(s) getgenv().InfiniteJump = s Notify("Inf Jump", s and "ON" or "OFF") end)
+CreateToggle(PlayerPage, "No Clip", "", function(s) getgenv().NoClip = s Notify("NoClip", s and "ON" or "OFF") end)
+CreateToggle(PlayerPage, "Infinite Stamina", "", function(s) getgenv().InfiniteStamina = s Notify("Inf Stamina", s and "ON" or "OFF") end)
+CreateToggle(PlayerPage, "God Mode", "", function(s) getgenv().GodMode = s Notify("God Mode", s and "ON" or "OFF") end)
+CreateToggle(PlayerPage, "Anti AFK", "", function(s) getgenv().AntiAFK = s Notify("Anti AFK", s and "ON" or "OFF") end)
+CreateSection(PlayerPage, "► Visual")
+CreateSlider(PlayerPage, "FOV", 70, 120, 70, function(v)
+    workspace.Camera.FieldOfView = v
+end)
+
+-- ================================
+-- COMBAT TAB
+-- ================================
+CreateSection(CombatPage, "► Combat Settings")
+CreateToggle(CombatPage, "Silent Aim", "", function(s) getgenv().SilentAim = s Notify("Silent Aim", s and "ON" or "OFF") end)
+CreateToggle(CombatPage, "Kill Aura", "", function(s) getgenv().KillAura = s Notify("Kill Aura", s and "ON" or "OFF") end)
+CreateSlider(CombatPage, "Kill Aura Range", 5, 100, 20, function(v) getgenv().KillAuraRange = v end)
+CreateToggle(CombatPage, "No Recoil", "", function(s) getgenv().NoRecoil = s Notify("No Recoil", s and "ON" or "OFF") end)
+CreateToggle(CombatPage, "Rapid Fire", "", function(s) getgenv().RapidFire = s Notify("Rapid Fire", s and "ON" or "OFF") end)
+CreateToggle(CombatPage, "Auto Loot", "", function(s) getgenv().AutoLoot = s Notify("Auto Loot", s and "ON" or "OFF") end)
+
+-- ================================
+-- MISC TAB
+-- ================================
+CreateSection(MiscPage, "► Anti-Ban")
+CreateToggle(MiscPage, "Humanize Actions", "", function(s) getgenv().HumanizeActions = s Notify("Humanize", s and "ON" or "OFF") end)
+CreateToggle(MiscPage, "Anti Log", "", function(s) getgenv().AntiLog = s Notify("Anti Log", s and "ON" or "OFF") end)
+CreateToggle(MiscPage, "Server Hop", "", function(s) getgenv().ServerHop = s Notify("Server Hop", s and "ON" or "OFF") end)
+CreateSection(MiscPage, "► Performance")
+CreateToggle(MiscPage, "Boost FPS", "", function(s)
+    getgenv().BoostFPS = s
+    if s then
+        settings().Rendering.QualityLevel = 1
+        Notify("Boost FPS", "ON")
+    else
+        settings().Rendering.QualityLevel = 10
+        Notify("Boost FPS", "OFF")
+    end
+end)
+CreateSection(MiscPage, "► Utilities")
+CreateButton(MiscPage, "Rejoin", function()
+    game:GetService("TeleportService"):Teleport(game.PlaceId)
+end)
+CreateButton(MiscPage, "Reset Character", function()
+    local char = Players.LocalPlayer.Character
+    if char and char:FindFirstChild("Humanoid") then char.Humanoid.Health = 0 end
+end)
+CreateButton(MiscPage, "Destroy UI", function()
+    ScreenGui:Destroy()
+end)
+
+-- ================================
+-- DEFAULT TAB
+-- ================================
+Tabs["Auto Farm"].Btn:FireEvent and nil
+-- Open Auto Farm by default
+do
+    for _, tab in pairs(Tabs) do
+        tab.Page.Visible = false
+        tab.Bar.Visible = false
+    end
+    Tabs["Auto Farm"].Page.Visible = true
+    Tabs["Auto Farm"].Bar.Visible = true
+    TweenService:Create(Tabs["Auto Farm"].Btn, TweenInfo.new(0.15), {
+        BackgroundColor3 = Color3.fromRGB(30, 30, 40),
+        TextColor3 = Color3.fromRGB(255, 255, 255)
+    }):Play()
+end
+
+-- ================================
+-- DRAGGABLE
+-- ================================
+local Dragging = false
+local DragInput, DragStart, StartPos
+
+TopBar.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        Dragging = true
+        DragStart = input.Position
+        StartPos = MainFrame.Position
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then
+                Dragging = false
+            end
+        end)
+    end
+end)
+
+TopBar.InputChanged:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+        DragInput = input
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if input == DragInput and Dragging then
+        local delta = input.Position - DragStart
+        MainFrame.Position = UDim2.new(
+            StartPos.X.Scale,
+            StartPos.X.Offset + delta.X,
+            StartPos.Y.Scale,
+            StartPos.Y.Offset + delta.Y
+        )
+    end
+end)
+
+-- ================================
+-- MINIMIZE
+-- ================================
+local Minimized = false
+MinBtn.MouseButton1Click:Connect(function()
+    Minimized = not Minimized
+    if Minimized then
+        TweenService:Create(MainFrame, TweenInfo.new(0.3, Enum.EasingStyle.Quart), {
+            Size = UDim2.new(0, 550, 0, 40)
+        }):Play()
+        MinBtn.Text = "+"
+    else
+        TweenService:Create(MainFrame, TweenInfo.new(0.3, Enum.EasingStyle.Quart), {
+            Size = UDim2.new(0, 550, 0, 380)
+        }):Play()
+        MinBtn.Text = "—"
+    end
+end)
+
+-- ================================
+-- CLOSE
+-- ================================
+CloseBtn.MouseButton1Click:Connect(function()
+    TweenService:Create(MainFrame, TweenInfo.new(0.3, Enum.EasingStyle.Quart), {
+        Size = UDim2.new(0, 0, 0, 0)
+    }):Play()
+    task.wait(0.3)
+    ScreenGui:Destroy()
+end)
+
+-- ================================
+-- TOGGLE UI: RightShift
+-- ================================
+UserInputService.InputBegan:Connect(function(input, gpe)
+    if gpe then return end
+    if input.KeyCode == Enum.KeyCode.RightShift then
+        MainFrame.Visible = not MainFrame.Visible
+    end
+end)
+
+-- ================================
+-- LOGIC: Infinite Jump
+-- ================================
+UserInputService.JumpRequest:Connect(function()
+    if getgenv().InfiniteJump then
+        local char = Players.LocalPlayer.Character
+        if char and char:FindFirstChild("Humanoid") then
+            char.Humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
+        end
+    end
+end)
+
+-- ================================
+-- LOGIC: No Clip + God Mode + Anti AFK
+-- ================================
+game:GetService("RunService").Heartbeat:Connect(function()
+    local char = Players.LocalPlayer.Character
+    if not char then return end
+
+    if getgenv().NoClip then
+        for _, part in pairs(char:GetDescendants()) do
+            if part:IsA("BasePart") then part.CanCollide = false end
+        end
+    end
+
+    if getgenv().GodMode then
+        local hum = char:FindFirstChild("Humanoid")
+        if hum then hum.Health = hum.MaxHealth end
+    end
+
+    if getgenv().AntiAFK then
+        game:GetService("VirtualUser"):Button2Down(Vector2.new(0,0), workspace.CurrentCamera.CFrame)
+        task.wait(0.05)
+        game:GetService("VirtualUser"):Button2Up(Vector2.new(0,0), workspace.CurrentCamera.CFrame)
+    end
+end)
+
+Notify("Block Spin Script", "โหลดสำเร็จ! v2.0.0 | RightShift ซ่อน/แสดง UI")
